@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dasbor Prestasi Mahasiswa FKIP Universitas Jember 2026</title>
+<meta name="claude:search" content="Dasbor infografis prestasi mahasiswa FKIP Universitas Jember tahun 2026. Menampilkan angka utama, grafik per program studi, per bulan, peringkat juara, dan ajang Kemendiktisaintek, dengan filter dan tabel yang bisa dicari. Tampilan putih bersih dengan aksen merah, biru, dan kuning, mirip dashboard statistik kampus.">
+<meta name="description" content="Infografis dan analisis prestasi mahasiswa FKIP Universitas Jember tahun 2026 per program studi, per bulan, dan ajang Kemendiktisaintek. Data diperbarui otomatis dari spreadsheet.">
+<meta property="og:title" content="Prestasi Mahasiswa FKIP Universitas Jember 2026">
+<meta property="og:description" content="Infografis prestasi per prodi, per bulan, dan ajang Kemendiktisaintek — diperbarui otomatis.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+.viz-root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #f5f7fb;
+  --border: #e6e9ef;
+  --text-primary: #14213d;
+  --text-secondary: #5b6474;
+  --text-muted: #8a92a0;
+  --blue: #1f6fd6;
+  --blue-dk: #0f4fa8;
+  --red: #e5383b;
+  --yellow: #f5b700;
+  --yellow-soft: #fff6d6;
+  --red-soft: #fdecec;
+  --blue-soft: #eaf2fd;
+  --accent: var(--yellow);
+  --series-1: #1f6fd6; /* Internasional - biru */
+  --series-2: #e5383b; /* Nasional - merah */
+  --series-3: #00a07e; /* Regional/Provinsi */
+  --series-4: #e09c00; /* Lokal/Universitas - kuning */
+  --series-na: #c9ced6; /* Belum diisi */
+  --single: #1f6fd6;
+  --single-alt: #e5383b;
+  --seq-0: #f5f7fb; --seq-1: #dbe9fc; --seq-2: #b6d3f8; --seq-3: #84b5f1; --seq-4: #4f92e6; --seq-5: #1f6fd6; --seq-6: #1857b0; --seq-7: #0f3f84;
+  --good: #0a7d36;
+  --warn: #c2271f;
+  --shadow: 0 1px 2px rgba(20,33,61,.04), 0 4px 14px rgba(20,33,61,.05);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.viz-root { background: var(--bg); color: var(--text-primary); min-height: 100vh; font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+h2 { font-size: 17px; font-weight: 700; }
+.sub { margin: 4px 0 0; color: var(--text-secondary); font-size: 13px; }
+a { color: var(--single); }
+
+/* HERO */
+.hero { background: #fff; color: var(--text-primary); padding: 0 0 56px; position: relative; overflow: hidden; border-bottom: 1px solid var(--border); }
+.hero::before { content: ""; display: block; height: 6px; background: linear-gradient(90deg, var(--red) 0 33.3%, var(--yellow) 33.3% 66.6%, var(--blue) 66.6% 100%); margin-bottom: 26px; }
+.hero::after { content: ""; position: absolute; right: -90px; top: 30px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, var(--yellow-soft), transparent 60%), radial-gradient(circle at 70% 60%, var(--blue-soft), transparent 62%); pointer-events: none; }
+.hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
+.eyebrow { font-size: 13px; color: var(--red); font-weight: 700; }
+.hero h1 { font-size: clamp(30px, 4.6vw, 50px); font-weight: 800; margin: 12px 0 10px; letter-spacing: -.02em; color: var(--text-primary); position: relative; z-index: 1; }
+.hero h1 span { color: var(--blue); }
+.lede { max-width: 760px; color: var(--text-secondary); margin: 0 0 18px; position: relative; z-index: 1; }
+.status { font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-secondary); padding: 4px 10px; border-radius: 999px; display: inline-flex; gap: 8px; align-items: center; }
+.status .dot { width: 8px; height: 8px; border-radius: 50%; background: #9aa4b2; }
+.status.live .dot { background: #12a150; box-shadow: 0 0 0 3px rgba(18,161,80,.2); }
+.status.snap .dot { background: var(--yellow); }
+.status.err .dot { background: var(--red); }
+.hero-actions { display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 1; }
+.btn { font: inherit; font-size: 13px; font-weight: 600; padding: 9px 15px; border-radius: 10px; border: 1px solid transparent; background: var(--blue); color: #fff; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; }
+.btn:hover { background: var(--blue-dk); }
+.btn.ghost { background: #fff; color: var(--text-primary); border-color: var(--border); }
+.btn.ghost:hover { border-color: var(--blue); color: var(--blue); }
+.btn.warm { background: var(--yellow); color: #1b1b1b; }
+.btn.warm:hover { background: #e3a800; }
+.btn.small { padding: 6px 10px; font-size: 12px; min-height: 32px; }
+.btn:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+main { margin-top: -32px; position: relative; padding-bottom: 40px; }
+
+/* FILTERS */
+.filters { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; box-shadow: var(--shadow); }
+.filters label { display: flex; flex-direction: column; font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; gap: 4px; }
+.filters label.chk { flex-direction: row; align-items: center; text-transform: none; font-size: 13px; letter-spacing: 0; color: var(--text-primary); padding-bottom: 6px; }
+select, input[type=search] { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); min-width: 150px; }
+.filter-note { margin: 10px 2px 0; font-size: 13px; color: var(--text-secondary); }
+
+/* KPI */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 16px 0; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
+.kpi .lbl { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+.kpi .val { font-size: 32px; font-weight: 800; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi .note { font-size: 12px; color: var(--text-muted); }
+.kpi { border-top: 4px solid var(--blue); }
+.kpi:nth-child(3n+2) { border-top-color: var(--red); }
+.kpi:nth-child(3n) { border-top-color: var(--yellow); }
+.kpi.hl { background: var(--blue); color: #fff; border-color: var(--blue); }
+.kpi.hl .lbl, .kpi.hl .note { color: #dbe8fb; }
+
+/* CARDS */
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px; padding: 18px 18px 16px; margin-bottom: 16px; box-shadow: var(--shadow); min-width: 0; }
+.card-head { margin-bottom: 12px; }
+.card-head.row { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid2 > .card { margin-bottom: 16px; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; gap: 0; } }
+.tag { font-size: 11px; background: var(--red-soft); color: var(--red); padding: 2px 8px; border-radius: 999px; font-weight: 600; vertical-align: middle; }
+
+.insight ul { margin: 8px 0 0; padding-left: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 18px; }
+.insight { background: linear-gradient(180deg, var(--yellow-soft), #fff 70%); border-color: #f6e3a1; }
+.insight li { padding: 8px 0 8px 14px; border-left: 3px solid var(--red); font-size: 14px; }
+.insight li:nth-child(3n+2) { border-left-color: var(--blue); }
+.insight li:nth-child(3n) { border-left-color: var(--yellow); }
+
+/* LEGEND */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 10px; font-size: 12px; color: var(--text-secondary); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* HORIZONTAL BARS */
+.hbars { display: flex; flex-direction: column; gap: 7px; }
+.hrow { display: grid; grid-template-columns: minmax(110px, 190px) 1fr 44px; gap: 10px; align-items: center; font-size: 13px; cursor: default; border-radius: 6px; }
+.hbars.clickable .hrow { cursor: pointer; }
+.hbars.clickable .hrow:hover .hlbl { color: var(--single); }
+.hrow.active .hlbl { font-weight: 700; color: var(--single); }
+.hlbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-primary); }
+.htrack { display: flex; gap: 2px; height: 18px; align-items: stretch; }
+.seg { height: 100%; min-width: 2px; transition: width .35s ease; }
+.seg:first-child { border-radius: 4px 0 0 4px; }
+.seg:last-child { border-radius: 0 4px 4px 0; }
+.seg:only-child { border-radius: 4px; }
+.hval { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.hbars.single .seg { background: var(--single); }
+.hbars.single.alt .seg { background: var(--single-alt); }
+
+/* COLUMNS (per bulan) */
+.cols { display: grid; grid-template-columns: repeat(13, 1fr); gap: 6px; height: 260px; align-items: end; padding-top: 18px; position: relative; }
+.col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; min-width: 0; }
+.col .stack { width: 100%; max-width: 34px; display: flex; flex-direction: column-reverse; gap: 2px; }
+.col .stack .seg { width: 100%; border-radius: 0; min-height: 2px; }
+.col .stack .seg:last-child { border-radius: 4px 4px 0 0; }
+.col .stack .seg:first-child { border-radius: 0; }
+.col .stack .seg:only-child { border-radius: 4px 4px 0 0; }
+.col .num { font-size: 11px; font-weight: 700; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+.col .m { font-size: 11px; color: var(--text-secondary); margin-top: 6px; border-top: 1px solid var(--border); width: 100%; text-align: center; padding-top: 4px; white-space: nowrap; }
+.col.na .m { font-style: italic; white-space: normal; line-height: 1.15; }
+.col.peak .num { color: var(--single); }
+
+/* KEMDIKTI */
+.mini-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.mini { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+.mini .v { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mini .l { font-size: 12px; color: var(--text-secondary); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.chip { font-size: 12px; background: var(--surface-2); padding: 4px 10px; border-radius: 999px; }
+.chip b { font-variant-numeric: tabular-nums; }
+.empty { color: var(--text-muted); font-size: 13px; padding: 12px 0; }
+
+/* PRODI CARDS */
+.prodi-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.pc { border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: var(--surface-1); display: flex; flex-direction: column; gap: 8px; }
+.pc-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.pc-h h3 { font-size: 15px; }
+.pc-h .big { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pc .rank { font-size: 11px; color: var(--text-muted); }
+.pc .bar { display: flex; gap: 2px; height: 8px; }
+.pc .bar .seg:first-child { border-radius: 4px 0 0 4px; }
+.pc .bar .seg:last-child { border-radius: 0 4px 4px 0; }
+.pc .bar .seg:only-child { border-radius: 4px; }
+.pc dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: 12.5px; }
+.pc dt { color: var(--text-secondary); }
+.pc dt { white-space: nowrap; }
+.pc dd { margin: 0; font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pc .narr { font-size: 12.5px; color: var(--text-secondary); margin: 2px 0 0; }
+.pc button { align-self: flex-start; }
+
+/* HEATMAP */
+.heat-wrap { overflow-x: auto; }
+.heat { border-collapse: separate; border-spacing: 3px; font-size: 12px; min-width: 760px; width: 100%; }
+.heat th { font-weight: 600; color: var(--text-secondary); padding: 2px 4px; white-space: nowrap; }
+.heat th.r { text-align: left; color: var(--text-primary); max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.heat td { text-align: center; height: 30px; border-radius: 6px; font-variant-numeric: tabular-nums; font-weight: 600; min-width: 34px; }
+.heat td.z { color: transparent; }
+
+/* QUALITY */
+.qgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.q { border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.q .v { font-size: 22px; font-weight: 800; }
+.q .v.ok { color: var(--good); }
+.q .v.bad { color: var(--warn); }
+.q .l { font-size: 13px; font-weight: 600; }
+.q details { margin-top: 6px; font-size: 12px; color: var(--text-secondary); }
+.q summary { cursor: pointer; }
+.qbar { height: 6px; background: var(--surface-2); border-radius: 4px; margin: 6px 0 2px; overflow: hidden; }
+.qbar i { display: block; height: 100%; background: var(--good); border-radius: 4px; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+table#tbl { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 880px; }
+#tbl th { text-align: left; background: var(--blue-soft); padding: 9px 10px; font-size: 12px; color: var(--text-secondary); cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+#tbl th.sorted::after { content: " ▾"; }
+#tbl th.sorted.asc::after { content: " ▴"; }
+#tbl td { padding: 9px 10px; border-top: 1px solid var(--border); vertical-align: top; }
+#tbl td .s { color: var(--text-muted); font-size: 12px; display: block; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; }
+.badge { display: inline-block; font-size: 10.5px; font-weight: 700; background: var(--red); color: #fff; border-radius: 6px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--text-secondary); }
+#q { min-width: 260px; }
+
+.foot { color: var(--text-secondary); font-size: 12.5px; padding: 10px 2px 30px; }
+.foot p { margin: 6px 0; max-width: 980px; }
+
+/* TOOLTIP */
+.tip { position: fixed; z-index: 50; pointer-events: none; background: #fff; color: var(--text-primary); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-width: 280px; }
+.tip b { display: block; margin-bottom: 3px; }
+.tip .r { display: flex; justify-content: space-between; gap: 14px; }
+.tip .r i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+
+@media (max-width: 640px) {
+  .hrow { grid-template-columns: 110px 1fr 36px; }
+  .cols { gap: 3px; height: 220px; }
+  .col .m { font-size: 9.5px; }
+  .mini-tiles { grid-template-columns: 1fr 1fr 1fr; }
+  #q { min-width: 0; width: 100%; }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; }
+  .filters select { min-width: 0; width: 100%; }
+  .filters label.chk { grid-column: 1 / -1; }
+}
+@media print { .filters, .hero-actions, .pager, #q { display: none; } .hero { padding-bottom: 20px; } main { margin-top: 0; } }
+
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <span class="eyebrow">Fakultas Keguruan dan Ilmu Pendidikan · Universitas Jember</span>
+        <span id="status" class="status" role="status"><span class="dot"></span>Memuat data…</span>
+      </div>
+      <h1>Prestasi Mahasiswa <span>FKIP</span> 2026</h1>
+      <p class="lede" id="lede">Ringkasan capaian mahasiswa per program studi, per bulan, dan pada ajang Kemendiktisaintek. Angka di halaman ini mengikuti isi spreadsheet resmi dan diperbarui otomatis.</p>
+      <div class="hero-actions">
+        <button id="btnRefresh" class="btn">↻ Muat ulang data</button>
+        <a id="lnkSumber" class="btn warm" target="_blank" rel="noopener">Buka / lengkapi spreadsheet ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- FILTER -->
+    <section class="filters" aria-label="Filter data">
+      <label>Prodi <select id="fProdi"></select></label>
+      <label>Tingkat <select id="fLevel"></select></label>
+      <label>Hasil <select id="fHasil"></select></label>
+      <label>Bulan <select id="fBulan"></select></label>
+      <label class="chk"><input type="checkbox" id="fKemdikti"> Hanya ajang Kemendiktisaintek</label>
+      <button id="btnReset" class="btn small ghost">Hapus filter</button>
+    </section>
+    <p id="filterNote" class="filter-note" hidden></p>
+
+    <!-- KPI -->
+    <section class="kpis" id="kpis" aria-label="Angka utama"></section>
+
+    <!-- INSIGHT -->
+    <section class="card insight">
+      <h2>Sorotan otomatis</h2>
+      <ul id="sorotan"></ul>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="card-head">
+          <h2>Capaian per program studi</h2>
+          <p class="sub">Jumlah mahasiswa berprestasi, dipisah menurut tingkat ajang. Klik batang untuk memfilter.</p>
+        </div>
+        <div class="legend" data-legend="level"></div>
+        <div id="chProdi" class="hbars"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Capaian per bulan</h2>
+          <p class="sub">Menurut waktu pelaksanaan ajang (bulan pertama bila berupa rentang).</p>
+        </div>
+        <div class="legend" data-legend="level"></div>
+        <div id="chBulan" class="cols"></div>
+      </section>
+    </div>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="card-head">
+          <h2>Peringkat capaian</h2>
+          <p class="sub">Hasil yang tercatat, dikelompokkan otomatis dari kolom HASIL.</p>
+        </div>
+        <div id="chHasil" class="hbars single"></div>
+      </section>
+
+      <section class="card kemdikti">
+        <div class="card-head">
+          <h2>Ajang Kemendiktisaintek</h2>
+          <p class="sub">PKM, Program Mahasiswa Berdesa, PILMAPRES, PEKSIMINAS, ON MIPA-PT, KDMI, GEMASTIK, dan program sejenis.</p>
+        </div>
+        <div id="kemdiktiTiles" class="mini-tiles"></div>
+        <div id="chKemdikti" class="hbars single alt"></div>
+        <div id="kemdiktiProdi" class="chips"></div>
+      </section>
+    </div>
+
+    <!-- ANALISIS PER PRODI -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Analisis per program studi</h2>
+        <p class="sub">Profil singkat tiap prodi: kekuatan tingkat ajang, peringkat, bulan tersibuk, dan ajang yang paling banyak diikuti.</p>
+      </div>
+      <div id="prodiCards" class="prodi-cards"></div>
+    </section>
+
+    <!-- HEATMAP prodi x bulan -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Peta prodi × bulan</h2>
+        <p class="sub">Makin gelap, makin banyak capaian pada bulan tersebut.</p>
+      </div>
+      <div id="heat" class="heat-wrap"></div>
+    </section>
+
+    <!-- KUALITAS DATA -->
+    <section class="card quality">
+      <div class="card-head">
+        <h2>Kelengkapan data <span class="tag">untuk Tim Task Force</span></h2>
+        <p class="sub">Baris yang masih perlu dilengkapi di spreadsheet. Nomor baris mengacu pada baris di spreadsheet.</p>
+      </div>
+      <div id="quality"></div>
+    </section>
+
+    <!-- TABEL -->
+    <section class="card">
+      <div class="card-head row">
+        <div>
+          <h2>Daftar prestasi</h2>
+          <p class="sub" id="tblInfo"></p>
+        </div>
+        <input id="q" type="search" placeholder="Cari nama, kompetisi, pembimbing…" aria-label="Cari">
+      </div>
+      <div class="table-wrap">
+        <table id="tbl">
+          <thead><tr>
+            <th data-k="nama">Mahasiswa</th><th data-k="prodi">Prodi</th><th data-k="kompetisi">Kompetisi</th>
+            <th data-k="level">Tingkat</th><th data-k="bulan">Waktu</th><th data-k="hasilAsli">Hasil</th><th>Bukti</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pager"><button id="prev" class="btn small ghost">‹ Sebelumnya</button><span id="pageInfo"></span><button id="next" class="btn small ghost">Berikutnya ›</button></div>
+    </section>
+
+    <footer class="foot">
+      <p><strong>Cara membaca:</strong> satu “capaian” = satu mahasiswa pada satu ajang (anggota tim dihitung masing-masing). “Ajang unik” menghitung kombinasi nama kompetisi + hasil sekali saja. Nama prodi, tingkat, bulan, dan hasil diseragamkan otomatis dari isian spreadsheet; isian aslinya tetap tampil di tabel.</p>
+      <p>Sumber data: spreadsheet Data Prestasi FKIP 2026 (Tim Task Force Percepatan Prestasi FKIP). Nomor HP/WA tidak pernah ditampilkan atau disimpan oleh halaman ini. <span id="srcInfo"></span></p>
+    </footer>
+  </main>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+</div>
+<script>
+/*
+ * KONFIGURASI DASBOR PRESTASI FKIP 2026
+ * Ubah nilai di file ini saja bila sumber data atau aturan pengelompokan berubah.
+ */
+window.DASBOR_CONFIG = {
+  judul: "Prestasi Mahasiswa FKIP Universitas Jember 2026",
+
+  // ID Google Spreadsheet (bagian setelah /d/ pada tautan unej.id/PrestasiFKIP2026)
+  sheetId: "1Tus-PZDYcxnaRmxERhIX-oA52MGFYF2o",
+  // Nama sheet/tab. Kosongkan ("") untuk memakai tab pertama.
+  sheetName: "",
+  // Tautan yang ditampilkan ke pengunjung untuk melihat/mengisi data
+  tautanSumber: "https://unej.id/PrestasiFKIP2026",
+
+  // Muat ulang data otomatis setiap N menit (0 = mati)
+  autoRefreshMenit: 5,
+
+  // Penyeragaman nama prodi. Kunci = pola (regex, huruf kecil), nilai = nama baku.
+  // Dicek berurutan; yang pertama cocok dipakai.
+  prodi: [
+    [/fisika/, "Pendidikan Fisika"],
+    [/\bipa\b/, "Pendidikan IPA"],
+    [/pgsd|sekolah dasar/, "PGSD"],
+    [/paud|anak usia dini/, "PG-PAUD"],
+    [/matematika|\bmtk\b/, "Pendidikan Matematika"],
+    [/biologi|\bpbio\b/, "Pendidikan Biologi"],
+    [/ekonomi/, "Pendidikan Ekonomi"],
+    [/sejarah/, "Pendidikan Sejarah"],
+    [/geografi/, "Pendidikan Geografi"],
+    [/pbsi|bahasa (dan sastra )?indonesia/, "PBSI"],
+    [/inggris|english/, "Pendidikan Bahasa Inggris"],
+    [/\bpls\b|luar sekolah/, "Pendidikan Luar Sekolah"],
+    [/kimia/, "Pendidikan Kimia"],
+    [/teknologi pendidikan/, "Teknologi Pendidikan"],
+    [/dokter|hubungan internasional|hukum|teknik|pertanian|farmasi|keperawatan|kesehatan/, "Luar FKIP (anggota tim)"]
+  ],
+
+  // Kata kunci ajang yang dikelola/didanai Kemendiktisaintek (Belmawa dkk.).
+  // [regex pada nama kompetisi, nama program untuk pengelompokan]
+  kemendiktisaintek: [
+    [/pkm[\s-]?([a-z]{1,4})\b|program kreativitas mahasiswa/, "PKM"],
+    [/pimnas/, "PIMNAS"],
+    [/mahasiswa berdesa|\bpmb\b/, "Program Mahasiswa Berdesa"],
+    [/ppk ?ormawa/, "PPK Ormawa"],
+    [/p2mw|pengembangan wirausaha mahasiswa/, "P2MW"],
+    [/\bkmi\b|kewirausahaan mahasiswa indonesia/, "KMI"],
+    [/onmipa|on[\s-]mipa|olimpiade nasional matematika dan ilmu pengetahuan alam/, "ON MIPA-PT"],
+    [/kdmi|kompetisi debat mahasiswa/, "KDMI"],
+    [/nudc|national university debating/, "NUDC"],
+    [/gemastik/, "GEMASTIK"],
+    [/lidm|lomba inovasi digital mahasiswa/, "LIDM"],
+    [/mtqmn|mtq mahasiswa nasional/, "MTQMN"],
+    [/pilmapres|pemilihan mahasiswa berprestasi/, "PILMAPRES"],
+    [/pomnas/, "POMNAS"],
+    [/peksiminas|pekan seni mahasiswa/, "PEKSIMINAS"],
+    [/kbmk|bisnis manajemen/, "KBMK"],
+    [/belmawa|kemdikti|kemendikti|diktisaintek/, "Program Kemendiktisaintek lainnya"]
+  ]
+};
+
+/* Normalisasi data mentah spreadsheet -> catatan prestasi yang seragam.
+ * Dipakai di browser (window.Normalisasi) dan di Node (module.exports) untuk pengujian. */
+(function (root) {
+  const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  // prefiks nama bulan (Indonesia/Inggris, termasuk salah ketik yang umum)
+  const PREFIKS_BULAN = [
+    ["jan", 0], ["feb", 1], ["peb", 1], ["mar", 2], ["apr", 3], ["mei", 4], ["may", 4], ["jun", 5], ["jul", 6],
+    ["agu", 7], ["agt", 7], ["ags", 7], ["aug", 7], ["sep", 8], ["spe", 8], ["sept", 8], ["okt", 9], ["oct", 9],
+    ["nov", 10], ["nop", 10], ["des", 11], ["dec", 11]
+  ];
+  const LEVEL_URUT = ["Internasional", "Nasional", "Regional/Provinsi", "Lokal/Universitas", "Belum diisi"];
+  const HASIL_URUT = ["Juara 1", "Juara 2", "Juara 3", "Harapan & Juara 4+", "Medali & Penghargaan", "Lolos Pendanaan", "Finalis/Peserta", "Lainnya", "Belum diisi"];
+
+  const bersih = (v) => (v === null || v === undefined ? "" : String(v)).replace(/\s+/g, " ").replace(/^["'\s]+|["'\s]+$/g, "").trim();
+
+  function cariKolom(header) {
+    const h = header.map((x) => bersih(x).toUpperCase());
+    const idx = (re) => h.findIndex((x) => re.test(x));
+    return {
+      nama: idx(/NAMA MAHASISWA|^NAMA$/),
+      pembimbing: idx(/PEMBIMBING/),
+      prodi: idx(/PRODI|PROGRAM STUDI/),
+      kompetisi: idx(/KOMPETISI|LOMBA|AJANG/),
+      level: idx(/LEVEL|TINGKAT/),
+      waktu: idx(/WAKTU|TANGGAL/),
+      tempat: idx(/TEMPAT|LOKASI/),
+      hasil: idx(/HASIL|CAPAIAN|PERINGKAT/),
+      link: idx(/LINK|BUKTI|DOKUMEN/)
+    };
+  }
+
+  function normProdi(raw, aturan) {
+    const s0 = bersih(raw);
+    if (!s0) return "Belum diisi";
+    let s = s0.toLowerCase().replace(/\(.*?\)/g, " ").replace(/\bpendidika\b/g, "pendidikan")
+      .replace(/\bpend\.?\s/g, "pendidikan ").replace(/\bp\.\s/g, "pendidikan ").replace(/\bbhs\.?\s/g, "bahasa ").replace(/\s+/g, " ").trim();
+    for (const [re, nama] of aturan) if (re.test(s)) return nama;
+    return s0.replace(/\(.*?\)/g, "").trim();
+  }
+
+  function normLevel(raw) {
+    const s = bersih(raw).toLowerCase();
+    if (!s) return "Belum diisi";
+    if (/internasional|international|dunia|asia/.test(s)) return "Internasional";
+    if (/nasional|national/.test(s)) return "Nasional";
+    if (/regional|provinsi|wilayah/.test(s)) return "Regional/Provinsi";
+    return "Lokal/Universitas";
+  }
+
+  function klasHasil(s) {
+    s = s.toLowerCase();
+    if (!s) return null;
+    if (/gagal|tidak (lolos|berangkat)|batal|mengundurkan/.test(s)) return "Lainnya";
+    const m = s.match(/(?:juara|peringkat|ranking|rank)\s*(?:ke[-\s]?)?(iii|ii|i|[1-9])\b/);
+    if (m) {
+      const r = { i: 1, ii: 2, iii: 3 }[m[1]] || parseInt(m[1], 10);
+      return r <= 3 ? "Juara " + r : "Harapan & Juara 4+";
+    }
+    const e = s.match(/\b(1st|2nd|3rd|first|second|third)\b\s*(place|winner|prize|runner)?/);
+    if (e && !/award|medal/.test(s)) return "Juara " + ({ "1st": 1, first: 1, "2nd": 2, second: 2, "3rd": 3, third: 3 }[e[1]]);
+    if (/juara umum|overall champion/.test(s)) return "Juara 1";
+    if (/harapan/.test(s)) return "Harapan & Juara 4+";
+    if (/pendanaan|didanai|lolos/.test(s)) return "Lolos Pendanaan";
+    if (/gold|emas|silver|perak|bronze|perunggu|medal|medali|best|award|terbaik|favorit|favorite|outstanding|winner|penghargaan/.test(s)) return "Medali & Penghargaan";
+    if (/finalis|finalist|semifinal|peserta|top\s?\d+/.test(s)) return "Finalis/Peserta";
+    return "Lainnya";
+  }
+
+  function normHasil(hasil, kompetisi) {
+    const h = bersih(hasil);
+    if (h) return klasHasil(h);
+    // hasil kosong: coba baca dari nama kompetisi (mis. "Juara 3 Lomba cipta lagu", "Finalis ...")
+    const k = bersih(kompetisi).toLowerCase();
+    if (/^(juara|finalis|semifinal|harapan)|juara\s*(1|2|3|i{1,3})\b/.test(k)) return klasHasil(k);
+    return "Belum diisi";
+  }
+
+  // Mengembalikan indeks bulan 0-11, atau -1 bila tidak terbaca
+  function normBulan(raw) {
+    if (raw === null || raw === undefined || raw === "") return -1;
+    if (raw instanceof Date && !isNaN(raw)) return raw.getMonth();
+    const s = bersih(raw).toLowerCase();
+    let m = s.match(/^date\((\d{4}),\s*(\d{1,2})/); // format gviz: Date(2026,10,16) — bulan 0-based
+    if (m) return parseInt(m[2], 10);
+    m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return parseInt(m[2], 10) - 1;
+    m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/); // dd/mm/yyyy (format Indonesia)
+    if (m) { const b = parseInt(m[2], 10); return b >= 1 && b <= 12 ? b - 1 : -1; }
+    if (/^\d{5}$/.test(s)) { // nomor seri tanggal Excel
+      const d = new Date(Date.UTC(1899, 11, 30) + parseInt(s, 10) * 864e5); return d.getUTCMonth();
+    }
+    // teks: ambil bulan pertama yang disebut (rentang "30 Sep - 1 Okt" -> September)
+    const kata = s.replace(/[^a-z]+/g, " ").split(" ");
+    for (const w of kata) {
+      if (w.length < 3) continue;
+      for (const [p, i] of PREFIKS_BULAN) if (w.startsWith(p)) return i;
+    }
+    return -1;
+  }
+
+  function kemendikti(kompetisi, aturan) {
+    const s = bersih(kompetisi).toLowerCase();
+    for (const [re, nama] of aturan) {
+      const m = s.match(re);
+      if (m) {
+        if (nama === "PKM" && m[1] && /^(re|rsh|k|pm|pi|kc|ai|gft|vgk|gfk|ve|t|kk)$/.test(m[1])) return "PKM-" + m[1].toUpperCase();
+        return nama;
+      }
+    }
+    return null;
+  }
+
+  // rows: array of arrays (sel mentah). Mengembalikan {records, header}
+  function olah(rows, cfg) {
+    let hi = rows.findIndex((r) => r && r.some((c) => /NAMA KOMPETISI|KOMPETISI/i.test(bersih(c))));
+    if (hi < 0) hi = 0;
+    const k = cariKolom(rows[hi]);
+    const ambil = (r, i) => (i >= 0 ? r[i] : "");
+    const records = [];
+    for (let i = hi + 1; i < rows.length; i++) {
+      const r = rows[i] || [];
+      const kompetisi = bersih(ambil(r, k.kompetisi));
+      const nama = bersih(ambil(r, k.nama));
+      if (!kompetisi && !nama) continue; // baris kosong
+      const bulan = normBulan(ambil(r, k.waktu));
+      const program = kemendikti(kompetisi, cfg.kemendiktisaintek);
+      const rec = {
+        baris: i + 1,
+        nama, pembimbing: bersih(ambil(r, k.pembimbing)),
+        prodiAsli: bersih(ambil(r, k.prodi)), prodi: normProdi(ambil(r, k.prodi), cfg.prodi),
+        kompetisi: kompetisi || "(nama kompetisi belum diisi)",
+        levelAsli: bersih(ambil(r, k.level)), level: normLevel(ambil(r, k.level)),
+        waktuAsli: bersih(ambil(r, k.waktu)), bulan, bulanNama: bulan >= 0 ? BULAN[bulan] : "Belum jelas",
+        tempat: bersih(ambil(r, k.tempat)),
+        hasilAsli: bersih(ambil(r, k.hasil)), hasil: normHasil(ambil(r, k.hasil), kompetisi),
+        link: bersih(ambil(r, k.link)),
+        kemendikti: !!program, program
+      };
+      rec.kunciAjang = (rec.kompetisi.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + "|" + rec.hasilAsli.toLowerCase()).slice(0, 200);
+      records.push(rec);
+    }
+    return { records, kolom: k };
+  }
+
+  const api = { olah, normProdi, normLevel, normHasil, normBulan, kemendikti, BULAN, LEVEL_URUT, HASIL_URUT };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Normalisasi = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* Dasbor Prestasi FKIP 2026 — memuat data langsung dari Google Spreadsheet (gviz JSONP),
+ * dengan cadangan data/snapshot.json bila spreadsheet tidak dapat dijangkau. */
+(function () {
+  const CFG = window.DASBOR_CONFIG;
+  const N = window.Normalisasi;
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (n) => Number(n).toLocaleString("id-ID");
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+
+  const LEVEL_WARNA = { "Internasional": "var(--series-1)", "Nasional": "var(--series-2)", "Regional/Provinsi": "var(--series-3)", "Lokal/Universitas": "var(--series-4)", "Belum diisi": "var(--series-na)" };
+  const BULAN_PENDEK = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  const PODIUM = ["Juara 1", "Juara 2", "Juara 3"];
+
+  let SEMUA = [];
+  let state = { prodi: "", level: "", hasil: "", bulan: "", kemdikti: false, q: "", sort: "baris", asc: true, page: 0 };
+  const PER_HAL = 25;
+
+  /* ---------------- PEMUATAN DATA ---------------- */
+  function muatLive() {
+    return new Promise((resolve, reject) => {
+      const cb = "__gviz_" + Date.now();
+      const s = document.createElement("script");
+      const t = setTimeout(() => { bersih(); reject(new Error("waktu habis")); }, 15000);
+      function bersih() { clearTimeout(t); delete window[cb]; s.remove(); }
+      window[cb] = (resp) => {
+        bersih();
+        if (!resp || resp.status === "error") return reject(new Error("respon spreadsheet error"));
+        const rows = resp.table.rows.map((r) => (r.c || []).map((c) => {
+          if (!c) return null;
+          if (c.v === null || c.v === undefined) return c.f ?? null;
+          return c.v;
+        }));
+        resolve(rows);
+      };
+      let url = `https://docs.google.com/spreadsheets/d/${CFG.sheetId}/gviz/tq?tqx=responseHandler:${cb}&headers=0&_=${Date.now()}`;
+      if (CFG.sheetName) url += "&sheet=" + encodeURIComponent(CFG.sheetName);
+      s.src = url;
+      s.onerror = () => { bersih(); reject(new Error("gagal memuat")); };
+      document.head.appendChild(s);
+    });
+  }
+  async function muatSnapshot() {
+    const r = await fetch("data/snapshot.json?_=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("snapshot tidak ada");
+    return r.json();
+  }
+
+  function setStatus(kelas, teks) {
+    const el = $("#status");
+    el.className = "status " + kelas;
+    el.innerHTML = `<span class="dot"></span>${esc(teks)}`;
+  }
+  const jam = (d) => d.toLocaleString("id-ID", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+  async function muat() {
+    setStatus("", "Memuat data…");
+    try {
+      const rows = await muatLive();
+      SEMUA = N.olah(rows, CFG).records;
+      setStatus("live", "Live dari spreadsheet · " + jam(new Date()));
+      $("#srcInfo").textContent = "Data dimuat langsung dari spreadsheet pada " + jam(new Date()) + ".";
+    } catch (e) {
+      try {
+        const snap = await muatSnapshot();
+        SEMUA = N.olah(snap.rows, CFG).records;
+        const t = new Date(snap.generated);
+        setStatus("snap", "Salinan data · " + jam(t));
+        $("#srcInfo").textContent = "Spreadsheet tidak dapat dijangkau, sehingga ditampilkan salinan data per " + jam(t) + ".";
+      } catch (e2) {
+        setStatus("err", "Data gagal dimuat");
+        $("#kpis").innerHTML = `<div class="kpi"><div class="lbl">Data gagal dimuat</div><div class="note">Pastikan spreadsheet dibagikan “Siapa saja yang memiliki link”, lalu tekan Muat ulang.</div></div>`;
+        return;
+      }
+    }
+    isiFilter();
+    render();
+  }
+
+  /* ---------------- UTIL ---------------- */
+  const hitung = (arr, f) => { const m = new Map(); arr.forEach((r) => { const k = f(r); if (k === null || k === undefined) return; m.set(k, (m.get(k) || 0) + 1); }); return m; };
+  const urutMap = (m) => [...m.entries()].sort((a, b) => b[1] - a[1]);
+  function terfilter(kecuali) {
+    const q = state.q.toLowerCase();
+    return SEMUA.filter((r) =>
+      (kecuali === "prodi" || !state.prodi || r.prodi === state.prodi) &&
+      (!state.level || r.level === state.level) &&
+      (!state.hasil || r.hasil === state.hasil) &&
+      (state.bulan === "" || String(r.bulan) === state.bulan) &&
+      (!state.kemdikti || r.kemendikti) &&
+      (!q || (r.nama + " " + r.kompetisi + " " + r.pembimbing + " " + r.prodi + " " + r.hasilAsli + " " + r.tempat).toLowerCase().includes(q)));
+  }
+  const ajangUnik = (arr) => new Set(arr.map((r) => r.kunciAjang)).size;
+
+  /* ---------------- TOOLTIP ---------------- */
+  const tip = $("#tip");
+  function pasangTip(el, html) {
+    el.addEventListener("mouseenter", () => { tip.innerHTML = html(); tip.hidden = false; });
+    el.addEventListener("mousemove", (e) => {
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      let x = e.clientX + 14, y = e.clientY + 14;
+      if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+      if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    });
+    el.addEventListener("mouseleave", () => { tip.hidden = true; });
+  }
+  const tipLevel = (judul, arr) => {
+    const m = hitung(arr, (r) => r.level);
+    return `<b>${esc(judul)} · ${fmt(arr.length)}</b>` + N.LEVEL_URUT.filter((l) => m.get(l)).map((l) => `<div class="r"><span><i style="background:${LEVEL_WARNA[l]}"></i>${l}</span><span>${m.get(l)}</span></div>`).join("");
+  };
+
+  /* ---------------- FILTER ---------------- */
+  function isiFilter() {
+    const opsi = (el, list, semua, labelFn = (x) => x) => {
+      const cur = el.value;
+      el.innerHTML = `<option value="">${semua}</option>` + list.map((v) => `<option value="${esc(v)}">${esc(labelFn(v))}</option>`).join("");
+      el.value = cur;
+    };
+    const prodi = urutMap(hitung(SEMUA, (r) => r.prodi)).map((x) => x[0]);
+    opsi($("#fProdi"), prodi, "Semua prodi");
+    opsi($("#fLevel"), N.LEVEL_URUT.filter((l) => SEMUA.some((r) => r.level === l)), "Semua tingkat");
+    opsi($("#fHasil"), N.HASIL_URUT.filter((h) => SEMUA.some((r) => r.hasil === h)), "Semua hasil");
+    opsi($("#fBulan"), [...Array(12).keys(), -1].filter((b) => SEMUA.some((r) => r.bulan === b)).map(String), "Semua bulan", (b) => (b === "-1" ? "Belum jelas" : N.BULAN[+b]));
+  }
+  function bindFilter() {
+    const map = { fProdi: "prodi", fLevel: "level", fHasil: "hasil", fBulan: "bulan" };
+    Object.entries(map).forEach(([id, k]) => $("#" + id).addEventListener("change", (e) => { state[k] = e.target.value; state.page = 0; render(); }));
+    $("#fKemdikti").addEventListener("change", (e) => { state.kemdikti = e.target.checked; state.page = 0; render(); });
+    $("#btnReset").addEventListener("click", () => {
+      state = { ...state, prodi: "", level: "", hasil: "", bulan: "", kemdikti: false, q: "", page: 0 };
+      ["fProdi", "fLevel", "fHasil", "fBulan"].forEach((id) => ($("#" + id).value = ""));
+      $("#fKemdikti").checked = false; $("#q").value = "";
+      render();
+    });
+    let t; $("#q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim(); state.page = 0; render(); }, 200); });
+    $("#btnRefresh").addEventListener("click", muat);
+    $("#prev").addEventListener("click", () => { state.page = Math.max(0, state.page - 1); renderTabel(terfilter()); });
+    $("#next").addEventListener("click", () => { state.page++; renderTabel(terfilter()); });
+    document.querySelectorAll("#tbl th[data-k]").forEach((th) => th.addEventListener("click", () => {
+      const k = th.dataset.k; state.asc = state.sort === k ? !state.asc : true; state.sort = k; renderTabel(terfilter());
+    }));
+    $("#lnkSumber").href = CFG.tautanSumber;
+  }
+  function setFilterProdi(p) {
+    state.prodi = state.prodi === p ? "" : p; state.page = 0;
+    $("#fProdi").value = state.prodi; render();
+    $("#kpis").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ---------------- RENDER ---------------- */
+  function render() {
+    const data = terfilter();
+    const aktif = [state.prodi, state.level, state.hasil, state.bulan !== "" ? (state.bulan === "-1" ? "Bulan belum jelas" : N.BULAN[+state.bulan]) : "", state.kemdikti ? "Kemendiktisaintek" : "", state.q ? `“${state.q}”` : ""].filter(Boolean);
+    const note = $("#filterNote");
+    note.hidden = !aktif.length;
+    note.innerHTML = aktif.length ? `Menampilkan <b>${fmt(data.length)}</b> dari ${fmt(SEMUA.length)} capaian · filter: ${aktif.map(esc).join(" · ")}` : "";
+    renderKPI(data); renderSorotan(data); renderProdi(); renderBulan(data); renderHasil(data); renderKemdikti(data);
+    renderProdiCards(data); renderHeat(data); renderQuality(); renderTabel(data);
+    document.querySelectorAll('[data-legend="level"]').forEach((el) => {
+      const ada = N.LEVEL_URUT.filter((l) => data.some((r) => r.level === l));
+      el.innerHTML = ada.map((l) => `<span><i style="background:${LEVEL_WARNA[l]}"></i>${l}</span>`).join("");
+    });
+  }
+
+  function renderKPI(d) {
+    const podium = d.filter((r) => PODIUM.includes(r.hasil)).length;
+    const j1 = d.filter((r) => r.hasil === "Juara 1").length;
+    const intl = d.filter((r) => r.level === "Internasional").length;
+    const nas = d.filter((r) => r.level === "Nasional").length;
+    const kem = d.filter((r) => r.kemendikti).length;
+    const prodi = new Set(d.map((r) => r.prodi).filter((p) => p !== "Belum diisi" && !/^Luar FKIP/.test(p))).size;
+    const tiles = [
+      ["hl", "Total capaian", fmt(d.length), `${fmt(ajangUnik(d))} ajang unik`],
+      ["", "Juara 1–3", fmt(podium), `${fmt(j1)} di antaranya Juara 1`],
+      ["", "Tingkat internasional", fmt(intl), `${pct(intl, d.length)}% dari total`],
+      ["", "Tingkat nasional", fmt(nas), `${pct(nas, d.length)}% dari total`],
+      ["", "Ajang Kemendiktisaintek", fmt(kem), "PKM, PMB, PILMAPRES, dll."],
+      ["", "Prodi berprestasi", fmt(prodi), "prodi FKIP yang tercatat"]
+    ];
+    $("#kpis").innerHTML = tiles.map(([c, l, v, n]) => `<div class="kpi ${c}"><div class="lbl">${l}</div><div class="val">${v}</div><div class="note">${n}</div></div>`).join("");
+  }
+
+  function renderSorotan(d) {
+    const li = [];
+    if (!d.length) { $("#sorotan").innerHTML = `<li>Tidak ada data untuk filter ini.</li>`; return; }
+    const prodi = urutMap(hitung(d.filter((r) => r.prodi !== "Belum diisi"), (r) => r.prodi));
+    if (prodi.length && !state.prodi) {
+      const top3 = prodi.slice(0, 3);
+      const share = pct(top3.reduce((a, b) => a + b[1], 0), d.length);
+      li.push(`<b>${esc(prodi[0][0])}</b> menyumbang capaian terbanyak (${fmt(prodi[0][1])}, ${pct(prodi[0][1], d.length)}%). Tiga prodi teratas — ${top3.map((x) => esc(x[0])).join(", ")} — menyumbang ${share}% dari seluruh capaian.`);
+    }
+    const bulan = urutMap(hitung(d.filter((r) => r.bulan >= 0), (r) => r.bulan));
+    if (bulan.length) li.push(`Bulan tersibuk adalah <b>${N.BULAN[bulan[0][0]]}</b> dengan ${fmt(bulan[0][1])} capaian${bulan[1] ? `, disusul ${N.BULAN[bulan[1][0]]} (${fmt(bulan[1][1])})` : ""}.`);
+    const podium = d.filter((r) => PODIUM.includes(r.hasil)).length;
+    li.push(`${pct(podium, d.length)}% capaian berupa <b>Juara 1–3</b>; ${pct(d.filter((r) => r.level === "Internasional" || r.level === "Nasional").length, d.length)}% berada di tingkat nasional atau internasional.`);
+    const kem = d.filter((r) => r.kemendikti);
+    if (kem.length) {
+      const prog = urutMap(hitung(kem, (r) => r.program));
+      li.push(`Ajang Kemendiktisaintek mencatat <b>${fmt(kem.length)}</b> capaian, terbanyak dari ${esc(prog[0][0])} (${fmt(prog[0][1])}).`);
+    } else li.push(`Belum ada capaian ajang Kemendiktisaintek pada pilihan ini — peluang untuk didorong (PKM, ON MIPA-PT, KDMI, GEMASTIK, P2MW).`);
+    const intl = d.filter((r) => r.level === "Internasional");
+    if (intl.length) {
+      const pi = urutMap(hitung(intl, (r) => r.prodi));
+      li.push(`Capaian internasional: <b>${fmt(intl.length)}</b>, terbanyak dari ${esc(pi[0][0])} (${fmt(pi[0][1])}).`);
+    }
+    const kosong = SEMUA.filter((r) => r.prodi === "Belum diisi" || r.level === "Belum diisi" || r.hasil === "Belum diisi" || r.bulan < 0).length;
+    if (kosong) li.push(`${fmt(kosong)} baris di spreadsheet masih memiliki isian kosong (prodi, tingkat, hasil, atau waktu) — lihat bagian <a href="#quality">Kelengkapan data</a>.`);
+    $("#sorotan").innerHTML = li.map((x) => `<li>${x}</li>`).join("");
+  }
+
+  function barStack(arr, max, warnaFn = (l) => LEVEL_WARNA[l]) {
+    const m = hitung(arr, (r) => r.level);
+    return N.LEVEL_URUT.filter((l) => m.get(l)).map((l) => `<div class="seg" style="width:${(m.get(l) / max) * 100}%;background:${warnaFn(l)}"></div>`).join("");
+  }
+
+  function renderProdi() {
+    const d = terfilter("prodi");
+    const box = $("#chProdi"); box.classList.add("clickable");
+    const grup = urutMap(hitung(d, (r) => r.prodi)).sort((a, b) => (a[0] === "Belum diisi") - (b[0] === "Belum diisi") || b[1] - a[1]);
+    if (!grup.length) { box.innerHTML = `<div class="empty">Tidak ada data.</div>`; return; }
+    const max = grup[0][1] > 0 ? Math.max(...grup.map((g) => g[1])) : 1;
+    box.innerHTML = "";
+    grup.forEach(([p, n]) => {
+      const arr = d.filter((r) => r.prodi === p);
+      const row = document.createElement("div");
+      row.className = "hrow" + (state.prodi === p ? " active" : "");
+      row.innerHTML = `<div class="hlbl" title="${esc(p)}">${esc(p)}</div><div class="htrack">${barStack(arr, max)}</div><div class="hval">${fmt(n)}</div>`;
+      row.tabIndex = 0;
+      row.addEventListener("click", () => setFilterProdi(p));
+      row.addEventListener("keydown", (e) => { if (e.key === "Enter") setFilterProdi(p); });
+      pasangTip(row, () => tipLevel(p, arr) + `<div class="r" style="margin-top:4px"><span>Juara 1–3</span><span>${arr.filter((r) => PODIUM.includes(r.hasil)).length}</span></div>`);
+      box.appendChild(row);
+    });
+  }
+
+  function renderBulan(d) {
+    const box = $("#chBulan");
+    const slot = [...Array(12).keys(), -1];
+    const per = slot.map((b) => d.filter((r) => r.bulan === b));
+    const max = Math.max(1, ...per.map((a) => a.length));
+    const peak = per.slice(0, 12).reduce((bi, a, i, all) => (a.length > all[bi].length ? i : bi), 0);
+    box.innerHTML = "";
+    slot.forEach((b, i) => {
+      const arr = per[i];
+      const col = document.createElement("div");
+      col.className = "col" + (b === -1 ? " na" : "") + (i === peak && arr.length ? " peak" : "");
+      const m = hitung(arr, (r) => r.level);
+      const segs = N.LEVEL_URUT.filter((l) => m.get(l)).map((l) => `<div class="seg" style="height:${(m.get(l) / max) * 200}px;background:${LEVEL_WARNA[l]}"></div>`).join("");
+      col.innerHTML = `<div class="num">${arr.length || ""}</div><div class="stack">${segs}</div><div class="m">${b === -1 ? "Belum diisi" : BULAN_PENDEK[b]}</div>`;
+      pasangTip(col, () => tipLevel(b === -1 ? "Waktu belum jelas" : N.BULAN[b], arr));
+      if (arr.length) { col.style.cursor = "pointer"; col.addEventListener("click", () => { state.bulan = state.bulan === String(b) ? "" : String(b); $("#fBulan").value = state.bulan; state.page = 0; render(); }); }
+      box.appendChild(col);
+    });
+  }
+
+  function barsSingle(box, entries, total, onClick, tipFn) {
+    if (!entries.length) { box.innerHTML = `<div class="empty">Tidak ada data.</div>`; return; }
+    const max = Math.max(...entries.map((e) => e[1]));
+    box.innerHTML = "";
+    entries.forEach(([k, n]) => {
+      const row = document.createElement("div");
+      row.className = "hrow";
+      row.innerHTML = `<div class="hlbl" title="${esc(k)}">${esc(k)}</div><div class="htrack"><div class="seg" style="width:${(n / max) * 100}%"></div></div><div class="hval">${fmt(n)}</div>`;
+      if (onClick) { row.style.cursor = "pointer"; row.addEventListener("click", () => onClick(k)); }
+      pasangTip(row, () => (tipFn ? tipFn(k, n) : `<b>${esc(k)}</b><div class="r"><span>Capaian</span><span>${fmt(n)} (${pct(n, total)}%)</span></div>`));
+      box.appendChild(row);
+    });
+  }
+
+  function renderHasil(d) {
+    const m = hitung(d, (r) => r.hasil);
+    const ent = N.HASIL_URUT.filter((h) => m.get(h)).map((h) => [h, m.get(h)]);
+    barsSingle($("#chHasil"), ent, d.length, (h) => { state.hasil = state.hasil === h ? "" : h; $("#fHasil").value = state.hasil; state.page = 0; render(); }, (h, n) => {
+      const contoh = [...new Set(d.filter((r) => r.hasil === h).map((r) => r.hasilAsli).filter(Boolean))].slice(0, 4);
+      return `<b>${esc(h)} · ${fmt(n)} (${pct(n, d.length)}%)</b>` + (contoh.length ? `<div style="color:var(--text-secondary)">Contoh isian: ${contoh.map(esc).join("; ")}</div>` : "");
+    });
+  }
+
+  function renderKemdikti(d) {
+    const kem = d.filter((r) => r.kemendikti);
+    $("#kemdiktiTiles").innerHTML = [
+      [fmt(kem.length), "mahasiswa"],
+      [fmt(ajangUnik(kem)), "ajang/skema unik"],
+      [fmt(new Set(kem.map((r) => r.prodi).filter((p) => p !== "Belum diisi")).size), "prodi terlibat"]
+    ].map(([v, l]) => `<div class="mini"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+    const box = $("#chKemdikti");
+    if (!kem.length) { box.innerHTML = `<div class="empty">Belum ada capaian ajang Kemendiktisaintek pada pilihan ini.</div>`; $("#kemdiktiProdi").innerHTML = ""; return; }
+    barsSingle(box, urutMap(hitung(kem, (r) => r.program)), kem.length, null, (k, n) => {
+      const arr = kem.filter((r) => r.program === k);
+      const h = urutMap(hitung(arr, (r) => r.hasilAsli || "(hasil belum diisi)")).slice(0, 4);
+      return `<b>${esc(k)} · ${fmt(n)} mahasiswa</b>` + h.map(([x, c]) => `<div class="r"><span>${esc(x)}</span><span>${c}</span></div>`).join("");
+    });
+    $("#kemdiktiProdi").innerHTML = `<span class="chip" style="background:none;padding-left:0;color:var(--text-secondary)">Per prodi:</span>` +
+      urutMap(hitung(kem, (r) => r.prodi)).map(([p, n]) => `<span class="chip">${esc(p)} <b>${n}</b></span>`).join("");
+  }
+
+  function renderProdiCards(d) {
+    const box = $("#prodiCards");
+    const grup = urutMap(hitung(d.filter((r) => r.prodi !== "Belum diisi"), (r) => r.prodi));
+    if (!grup.length) { box.innerHTML = `<div class="empty">Tidak ada data.</div>`; return; }
+    box.innerHTML = "";
+    grup.forEach(([p, n], i) => {
+      const arr = d.filter((r) => r.prodi === p);
+      const pod = arr.filter((r) => PODIUM.includes(r.hasil)).length;
+      const j1 = arr.filter((r) => r.hasil === "Juara 1").length;
+      const intl = arr.filter((r) => r.level === "Internasional").length;
+      const nas = arr.filter((r) => r.level === "Nasional").length;
+      const kem = arr.filter((r) => r.kemendikti).length;
+      const bl = urutMap(hitung(arr.filter((r) => r.bulan >= 0), (r) => r.bulan));
+      const aj = urutMap(hitung(arr.filter((r) => !/^\(nama kompetisi/.test(r.kompetisi)), (r) => r.kompetisi));
+      const pemb = urutMap(hitung(arr.filter((r) => r.pembimbing), (r) => r.pembimbing));
+      const ajU = ajangUnik(arr);
+      // narasi otomatis
+      const kuat = intl / n >= 0.2 ? "kuat di tingkat internasional" : (intl + nas) / n >= 0.7 ? "didominasi ajang nasional" : "banyak dari ajang lokal/universitas";
+      const narr = `${pct(pod, n)}% capaian berupa Juara 1–3; profil ${kuat}.` + (kem ? ` ${kem} capaian dari ajang Kemendiktisaintek.` : " Belum ada capaian ajang Kemendiktisaintek.");
+      const el = document.createElement("div");
+      el.className = "pc";
+      el.innerHTML = `
+        <div class="pc-h"><div><h3>${esc(p)}</h3><div class="rank">Peringkat ${i + 1} dari ${grup.length} · ${fmt(ajU)} ajang unik</div></div><div class="big">${fmt(n)}</div></div>
+        <div class="bar">${barStack(arr, n)}</div>
+        <dl>
+          <dt>Juara 1–3</dt><dd>${fmt(pod)} <span style="color:var(--text-muted);font-weight:500">(${fmt(j1)} Juara 1)</span></dd>
+          <dt>Internasional / Nasional</dt><dd>${fmt(intl)} / ${fmt(nas)}</dd>
+          <dt>Kemendiktisaintek</dt><dd>${fmt(kem)}</dd>
+          <dt>Bulan tersibuk</dt><dd>${bl.length ? N.BULAN[bl[0][0]] + " (" + bl[0][1] + ")" : "–"}</dd>
+          <dt>Ajang terbanyak</dt><dd title="${esc(aj[0] ? aj[0][0] : "")}">${aj[0] ? esc(aj[0][0]) : "–"}</dd>
+          <dt>Pembimbing teraktif</dt><dd title="${esc(pemb[0] ? pemb[0][0] : "")}">${pemb[0] ? esc(pemb[0][0]) : "–"}</dd>
+        </dl>
+        <p class="narr">${narr}</p>`;
+      const b = document.createElement("button");
+      b.className = "btn small ghost"; b.textContent = state.prodi === p ? "Tampilkan semua prodi" : "Lihat detail prodi ini";
+      b.addEventListener("click", () => setFilterProdi(p));
+      el.appendChild(b);
+      pasangTip(el.querySelector(".bar"), () => tipLevel(p, arr));
+      box.appendChild(el);
+    });
+  }
+
+  function renderHeat(d) {
+    const prodi = urutMap(hitung(d.filter((r) => r.prodi !== "Belum diisi"), (r) => r.prodi)).map((x) => x[0]);
+    if (!prodi.length) { $("#heat").innerHTML = `<div class="empty">Tidak ada data.</div>`; return; }
+    const cell = (p, b) => d.filter((r) => r.prodi === p && r.bulan === b).length;
+    let max = 1; prodi.forEach((p) => { for (let b = 0; b < 12; b++) max = Math.max(max, cell(p, b)); });
+    const lvl = (v) => (v === 0 ? 0 : Math.min(7, 1 + Math.floor(((v - 1) / Math.max(1, max - 1)) * 6.999)));
+    let h = `<table class="heat"><thead><tr><th></th>${BULAN_PENDEK.map((m) => `<th>${m}</th>`).join("")}<th>Total</th></tr></thead><tbody>`;
+    prodi.forEach((p) => {
+      h += `<tr><th class="r" title="${esc(p)}">${esc(p)}</th>`;
+      let tot = 0;
+      for (let b = 0; b < 12; b++) {
+        const v = cell(p, b); tot += v; const L = lvl(v);
+        const ink = L >= 5 ? "#fff" : "var(--text-primary)";
+        h += `<td class="${v ? "" : "z"}" style="background:var(--seq-${L});color:${v ? ink : "transparent"}" title="${esc(p)} · ${N.BULAN[b]}: ${v}">${v}</td>`;
+      }
+      h += `<td style="font-weight:800">${tot}</td></tr>`;
+    });
+    $("#heat").innerHTML = h + "</tbody></table>";
+  }
+
+  function renderQuality() {
+    const tot = SEMUA.length;
+    const cek = [
+      ["Prodi", (r) => r.prodi === "Belum diisi"],
+      ["Tingkat kompetisi", (r) => r.level === "Belum diisi"],
+      ["Waktu pelaksanaan", (r) => r.bulan < 0],
+      ["Hasil / capaian", (r) => r.hasil === "Belum diisi"],
+      ["Link dokumen bukti", (r) => !r.link]
+    ];
+    $("#quality").innerHTML = `<div class="qgrid">` + cek.map(([l, f]) => {
+      const kurang = SEMUA.filter(f);
+      const ok = tot - kurang.length;
+      const baris = kurang.map((r) => r.baris);
+      return `<div class="q"><div class="l">${l}</div><div class="v ${kurang.length ? "bad" : "ok"}">${kurang.length ? fmt(kurang.length) + " kosong" : "Lengkap"}</div>
+        <div class="qbar"><i style="width:${pct(ok, tot)}%"></i></div><div style="font-size:12px;color:var(--text-muted)">${pct(ok, tot)}% terisi</div>
+        ${kurang.length ? `<details><summary>Lihat baris</summary>${baris.slice(0, 120).join(", ")}${baris.length > 120 ? ", …" : ""}</details>` : ""}</div>`;
+    }).join("") + `</div>`;
+  }
+
+  function renderTabel(d) {
+    const k = state.sort;
+    const arr = [...d].sort((a, b) => {
+      let x = a[k], y = b[k];
+      if (k === "bulan") { x = x < 0 ? 99 : x; y = y < 0 ? 99 : y; }
+      const c = typeof x === "number" ? x - y : String(x).localeCompare(String(y), "id");
+      return state.asc ? c : -c;
+    });
+    const pages = Math.max(1, Math.ceil(arr.length / PER_HAL));
+    state.page = Math.min(state.page, pages - 1);
+    const slice = arr.slice(state.page * PER_HAL, (state.page + 1) * PER_HAL);
+    $("#tbl tbody").innerHTML = slice.map((r) => `<tr>
+      <td>${esc(r.nama) || "<span class='s'>–</span>"}${r.pembimbing ? `<span class="s">Pembimbing: ${esc(r.pembimbing)}</span>` : ""}</td>
+      <td>${esc(r.prodi)}${r.prodiAsli && r.prodiAsli !== r.prodi ? `<span class="s">${esc(r.prodiAsli)}</span>` : ""}</td>
+      <td>${esc(r.kompetisi)}${r.kemendikti ? `<span class="badge" title="Ajang Kemendiktisaintek">${esc(r.program)}</span>` : ""}${r.tempat ? `<span class="s">${esc(r.tempat)}</span>` : ""}</td>
+      <td><span class="pill"><i style="background:${LEVEL_WARNA[r.level]}"></i>${esc(r.level)}</span></td>
+      <td>${esc(r.waktuAsli) || "<span class='s'>belum diisi</span>"}</td>
+      <td>${esc(r.hasilAsli) || "<span class='s'>belum diisi</span>"}<span class="s">${esc(r.hasil)}</span></td>
+      <td>${/^https?:\/\//.test(r.link) ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">Buka ↗</a>` : "<span class='s'>–</span>"}</td>
+    </tr>`).join("") || `<tr><td colspan="7" class="empty">Tidak ada data yang cocok.</td></tr>`;
+    $("#tblInfo").textContent = `${fmt(arr.length)} capaian · klik judul kolom untuk mengurutkan`;
+    $("#pageInfo").textContent = `Halaman ${state.page + 1} dari ${pages}`;
+    $("#prev").disabled = state.page === 0; $("#next").disabled = state.page >= pages - 1;
+    document.querySelectorAll("#tbl th[data-k]").forEach((th) => { th.classList.toggle("sorted", th.dataset.k === k); th.classList.toggle("asc", th.dataset.k === k && state.asc); });
+  }
+
+  /* ---------------- MULAI ---------------- */
+  bindFilter();
+  muat();
+  if (CFG.autoRefreshMenit > 0) setInterval(() => { if (!document.hidden) muat(); }, CFG.autoRefreshMenit * 60000);
+})();
+
+</script>
+</body>
+</html>
